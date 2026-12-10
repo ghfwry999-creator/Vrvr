@@ -20,8 +20,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract ZIP
-        run: |
-          unzip -q cardboard-poc-github-build.zip
+        run: unzip -q cardboard-poc-github-build.zip
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -29,17 +28,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build APK
         run: |
-          cd cardboard-poc-master
-          chmod +x gradlew
+          GRADLEW=$(find . -type f -name gradlew -print -quit)
+          test -n "$GRADLEW"
+          PROJECT_DIR=$(dirname "$GRADLEW")
+          chmod +x "$GRADLEW"
+          cd "$PROJECT_DIR"
           ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CeluVR-APK
-          path: cardboard-poc-master/app/build/outputs/apk/debug/*.apk
+          path: '**/app/build/outputs/apk/debug/*.apk'
+          if-no-files-found: error
