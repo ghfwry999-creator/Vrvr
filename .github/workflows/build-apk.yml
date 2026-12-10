@@ -1,0 +1,47 @@
+
+name: Build CeluVR APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'cardboard-poc-github-build.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract ZIP
+        run: |
+          unzip -q cardboard-poc-github-build.zip
+          ls -la
+          find . -name gradlew
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          cd cardboard-poc-master
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CeluVR-APK
+          path: cardboard-poc-master/app/build/outputs/apk/debug/*.apk
